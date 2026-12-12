@@ -1,0 +1,34 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("APP_DATABASE_URL")
+}
+
+model User {
+  id           Int            @id @default(autoincrement())
+  email        String         @unique
+  passwordHash String         @map("password_hash")
+  name         String
+  role         String         @default("analyst")
+  createdAt    DateTime       @default(now()) @map("created_at")
+  queries      QueryHistory[]
+
+  @@map("users")
+}
+
+model QueryHistory {
+  id        Int      @id @default(autoincrement())
+  userId    Int      @map("user_id")
+  question  String
+  sql       String
+  summary   String   @default("")
+  chartType String   @default("table") @map("chart_type")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("query_history")
+}
