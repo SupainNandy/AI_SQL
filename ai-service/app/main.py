@@ -21,7 +21,7 @@ def health_check() -> dict[str, str]:
 def run_query(request: QueryRequest) -> QueryResponse:
     """Translate a natural-language question into safe SQL and return rows + chart config."""
     try:
-        schema_context = get_schema_context()
+        schema_context = get_schema_context(question=request.question)
     except Exception as exc:
         raise HTTPException(
             status_code=503,

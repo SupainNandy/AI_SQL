@@ -45,6 +45,38 @@ export async function runBiQuery(
   return data;
 }
 
+export interface SchemaColumn {
+  column_name: string;
+  data_type: string;
+  is_nullable: boolean;
+  is_primary_key: boolean;
+  is_unique: boolean;
+  foreign_key?: { table: string; column: string };
+}
+
+export interface SchemaTable {
+  table_name: string;
+  columns: SchemaColumn[];
+}
+
+export interface AdminSchemaResponse {
+  database: string;
+  tables: SchemaTable[];
+}
+
+export async function fetchAdminSchema(
+  token: string
+): Promise<AdminSchemaResponse> {
+  const res = await fetch(`${GATEWAY_URL}/api/admin/schema`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const data = (await res.json()) as AdminSchemaResponse & { error?: string };
+  if (!res.ok) {
+    throw new Error(data.error ?? "Failed to load schema");
+  }
+  return data;
+}
+
 export async function fetchAdminTables(token: string): Promise<string[]> {
   const res = await fetch(`${GATEWAY_URL}/api/admin/tables`, {
     headers: { Authorization: `Bearer ${token}` },
@@ -81,6 +113,33 @@ export async function runAdminSql(
     throw new Error(data.error ?? "SQL execution failed");
   }
   return data;
+}
+
+export interface UserRateLimit {
+  userId: number;
+  email: string;
+  name: string | null;
+  role: string;
+  used: number;
+  limit: number;
+  remaining: number;
+  resetInSeconds: number;
+}
+
+export async function fetchAdminRateLimits(
+  token: string
+): Promise<UserRateLimit[]> {
+  const res = await fetch(`${GATEWAY_URL}/api/admin/rate-limits`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const data = (await res.json()) as {
+    users?: UserRateLimit[];
+    error?: string;
+  };
+  if (!res.ok) {
+    throw new Error(data.error ?? "Failed to load rate limits");
+  }
+  return data.users ?? [];
 }
 
 export async function dropAdminTable(

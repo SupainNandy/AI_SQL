@@ -1,7 +1,8 @@
-import { Database, LogOut, Send, Shield, Sparkles } from "lucide-react";
+import { LogOut, Send, Shield, Sparkles } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { loginOrRegister, runBiQuery } from "./api";
 import { AdminPanel } from "./components/AdminPanel";
+import { BrandLogo } from "./components/BrandLogo";
 import { ChartRenderer } from "./components/ChartRenderer";
 import { SqlDrawer } from "./components/SqlDrawer";
 import type { AuthUser, QueryResponse } from "./types";
@@ -77,8 +78,8 @@ export default function App() {
           onSubmit={handleAuth}
           className="w-full max-w-md space-y-4 rounded-xl border border-zinc-800 bg-[#111114] p-8 shadow-2xl"
         >
-          <div className="flex items-center gap-2.5 text-indigo-500">
-            <Database className="h-6 w-6" />
+          <div className="flex items-center gap-2.5">
+            <BrandLogo className="h-8 w-8" />
             <h1 className="text-xl font-semibold tracking-tight text-zinc-100">
               AI SQL &amp; BI Copilot
             </h1>
@@ -147,7 +148,7 @@ export default function App() {
         <div className="flex w-full items-center justify-between">
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-2.5">
-              <Database className="h-5 w-5 text-indigo-500" />
+              <BrandLogo className="h-7 w-7" />
               <span className="font-semibold tracking-tight text-zinc-100">
                 AI SQL &amp; BI Copilot
               </span>

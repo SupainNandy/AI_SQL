@@ -7,6 +7,7 @@ from sqlalchemy import create_engine, text
 from sqlalchemy.engine import Engine
 
 from app.config import settings
+from app.db.schema_pruner import TableSchema, prune_tables
 
 
 def _build_sqlalchemy_url(raw_url: str) -> str:
@@ -50,23 +51,51 @@ def execute_readonly_query(sql: str) -> list[dict[str, Any]]:
         return serialize_rows(rows)
 
 
-def get_schema_context() -> str:
-    """Fetch table and column metadata from analytics_db for LLM prompting."""
+def get_schema_context(question: str | None = None, top_k: int = 5) -> str:
+    """Fetch table and column metadata from analytics_db, optionally pruned for the question."""
     schema_sql = """
-        SELECT table_name, column_name, data_type, is_nullable
+        SELECT table_name, column_name, data_type
         FROM information_schema.columns
         WHERE table_schema = 'public'
         ORDER BY table_name, ordinal_position;
     """
+    fk_sql = """
+        SELECT
+            tc.table_name AS source_table,
+            ccu.table_name AS target_table
+        FROM information_schema.table_constraints tc
+        JOIN information_schema.constraint_column_usage ccu
+            ON tc.constraint_name = ccu.constraint_name
+            AND tc.table_schema = ccu.table_schema
+        WHERE tc.table_schema = 'public'
+          AND tc.constraint_type = 'FOREIGN KEY';
+    """
     rows = execute_readonly_query(schema_sql)
-    tables: dict[str, list[str]] = {}
+    fk_rows = execute_readonly_query(fk_sql)
+
+    tables: dict[str, TableSchema] = {}
     for row in rows:
         tbl = str(row["table_name"])
         col = f"{row['column_name']} ({row['data_type']})"
-        tables.setdefault(tbl, []).append(col)
+        if tbl not in tables:
+            tables[tbl] = TableSchema(name=tbl)
+        tables[tbl].columns.append(col)
+
+    for fk in fk_rows:
+        src = str(fk["source_table"])
+        tgt = str(fk["target_table"])
+        if src in tables and tgt in tables and src != tgt:
+            tables[src].fk_neighbors.add(tgt)
+            tables[tgt].fk_neighbors.add(src)
+
+    selected = (
+        prune_tables(question, tables, top_k=top_k)
+        if question
+        else list(tables.values())
+    )
 
     lines = [
-        f"Table {tbl}: {', '.join(cols)}"
-        for tbl, cols in tables.items()
+        f"Table {tbl.name}: {', '.join(tbl.columns)}"
+        for tbl in selected
     ]
     return "\n".join(lines)
