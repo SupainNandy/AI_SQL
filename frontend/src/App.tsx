@@ -72,21 +72,23 @@ export default function App() {
 
   if (!token) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50 p-4">
+      <div className="flex min-h-screen items-center justify-center bg-zinc-950 p-4 text-zinc-100">
         <form
           onSubmit={handleAuth}
-          className="w-full max-w-md space-y-4 rounded-2xl border border-slate-200 bg-white p-8 shadow-sm"
+          className="w-full max-w-md space-y-4 rounded-xl border border-zinc-800 bg-[#111114] p-8 shadow-2xl"
         >
-          <div className="flex items-center gap-2.5 text-blue-600">
+          <div className="flex items-center gap-2.5 text-indigo-500">
             <Database className="h-6 w-6" />
-            <h1 className="text-xl font-bold text-slate-900">AI SQL &amp; BI Copilot</h1>
+            <h1 className="text-xl font-semibold tracking-tight text-zinc-100">
+              AI SQL &amp; BI Copilot
+            </h1>
           </div>
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-zinc-400">
             {authMode === "login" ? "Sign in to query analytics_db" : "Create an analyst account"}
           </p>
 
           {authError && (
-            <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+            <div className="rounded-lg border border-rose-500/20 bg-rose-500/10 px-3 py-2 text-sm text-rose-400">
               {authError}
             </div>
           )}
@@ -98,7 +100,7 @@ export default function App() {
               value={name}
               onChange={(e) => setName(e.target.value)}
               required
-              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+              className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 placeholder-zinc-400 transition-colors focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
             />
           )}
           <input
@@ -107,7 +109,7 @@ export default function App() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
-            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+            className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 placeholder-zinc-400 transition-colors focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
           />
           <input
             type="password"
@@ -115,12 +117,12 @@ export default function App() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
-            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+            className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 placeholder-zinc-400 transition-colors focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
           />
 
           <button
             type="submit"
-            className="w-full rounded-lg bg-blue-600 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"
+            className="w-full rounded-lg bg-indigo-500 py-2.5 text-sm font-medium text-white transition-colors hover:bg-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:ring-offset-[#111114]"
           >
             {authMode === "login" ? "Sign In" : "Register"}
           </button>
@@ -128,7 +130,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => setAuthMode((m) => (m === "login" ? "register" : "login"))}
-            className="w-full text-center text-xs text-slate-500 hover:text-blue-600"
+            className="w-full text-center text-xs text-zinc-400 transition-colors hover:text-zinc-100"
           >
             {authMode === "login"
               ? "Need an account? Register"
@@ -140,23 +142,25 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[#0b0f19] text-slate-100">
-      <header className="border-b border-slate-800 bg-[#111827] px-6 py-3.5">
-        <div className="mx-auto flex w-full max-w-[1600px] items-center justify-between">
+    <div className="min-h-screen w-full bg-zinc-950 text-zinc-100">
+      <header className="border-b border-zinc-800 bg-[#111114] px-6 py-3">
+        <div className="flex w-full items-center justify-between">
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-2.5">
-              <Database className="h-5 w-5 text-indigo-400" />
-              <span className="font-semibold text-white">AI SQL &amp; BI Copilot</span>
+              <Database className="h-5 w-5 text-indigo-500" />
+              <span className="font-semibold tracking-tight text-zinc-100">
+                AI SQL &amp; BI Copilot
+              </span>
             </div>
             {user?.role === "admin" && (
-              <div className="flex rounded-lg border border-slate-800 bg-[#0b0f19] p-0.5 text-xs font-medium">
+              <div className="flex rounded-lg border border-zinc-800 bg-zinc-950 p-0.5 text-xs font-medium">
                 <button
                   type="button"
                   onClick={() => setActiveTab("copilot")}
-                  className={`rounded-md px-3 py-1 ${
+                  className={`rounded-md px-3 py-1 transition-colors ${
                     activeTab === "copilot"
-                      ? "bg-indigo-600 text-white"
-                      : "text-slate-400 hover:text-white"
+                      ? "bg-indigo-500 text-white"
+                      : "text-zinc-400 hover:text-zinc-100"
                   }`}
                 >
                   BI Copilot
@@ -164,10 +168,10 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setActiveTab("admin")}
-                  className={`flex items-center gap-1 rounded-md px-3 py-1 ${
+                  className={`flex items-center gap-1.5 rounded-md px-3 py-1 transition-colors ${
                     activeTab === "admin"
-                      ? "bg-indigo-600 text-white"
-                      : "text-slate-400 hover:text-white"
+                      ? "bg-indigo-500 text-white"
+                      : "text-zinc-400 hover:text-zinc-100"
                   }`}
                 >
                   <Shield className="h-3 w-3" /> Admin Console
@@ -175,97 +179,97 @@ export default function App() {
               </div>
             )}
           </div>
-          <div className="flex items-center gap-3 text-sm text-slate-300">
-            <span className="font-medium text-white">{user?.name ?? user?.email}</span>
-            <span className="rounded-full bg-indigo-500/20 px-2.5 py-0.5 text-xs font-semibold uppercase text-indigo-300">
+          <div className="flex items-center gap-3 text-sm text-zinc-400">
+            <span className="font-medium text-zinc-100">{user?.name ?? user?.email}</span>
+            <span className="rounded-full border border-indigo-500/20 bg-indigo-500/10 px-2.5 py-0.5 text-xs font-medium uppercase text-indigo-400">
               {user?.role ?? "analyst"}
             </span>
             <button
               type="button"
               onClick={handleLogout}
-              className="flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs font-medium text-slate-200 hover:bg-slate-700"
+              className="flex items-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 py-1 text-xs font-medium text-zinc-100 transition-colors hover:bg-zinc-800"
             >
-              <LogOut className="h-3.5 w-3.5" /> Logout
+              <LogOut className="h-3.5 w-3.5 text-zinc-400" /> Logout
             </button>
           </div>
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-[1600px] space-y-6 p-6">
+      <main className="w-full space-y-6 p-6">
         {user?.role === "admin" && activeTab === "admin" ? (
           <AdminPanel token={token} />
         ) : (
-          <>
+          <div className="mx-auto w-full max-w-6xl space-y-6">
             <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            void handleAsk();
-          }}
-          className="flex gap-2"
-        >
-          <input
-            type="text"
-            value={question}
-            onChange={(e) => setQuestion(e.target.value)}
-            placeholder="Ask a plain-English question about your business data..."
-            className="flex-1 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 placeholder-slate-400 shadow-sm focus:border-blue-600 focus:outline-none"
-          />
-          <button
-            type="submit"
-            disabled={Boolean(status)}
-            className="flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 disabled:opacity-50"
-          >
-            <Send className="h-4 w-4" /> Ask
-          </button>
-        </form>
-
-        <div className="flex flex-wrap gap-2">
-          {SAMPLE_PROMPTS.map((p) => (
-            <button
-              key={p}
-              type="button"
-              onClick={() => void handleAsk(p)}
-              className="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 shadow-sm hover:border-blue-400 hover:text-blue-700"
+              onSubmit={(e) => {
+                e.preventDefault();
+                void handleAsk();
+              }}
+              className="flex gap-2.5"
             >
-              {p}
-            </button>
-          ))}
-        </div>
+              <input
+                type="text"
+                value={question}
+                onChange={(e) => setQuestion(e.target.value)}
+                placeholder="Ask a plain-English question about your business data..."
+                className="flex-1 rounded-xl border border-zinc-800 bg-zinc-900 px-4 py-3 text-sm text-zinc-100 placeholder-zinc-400 transition-colors focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+              />
+              <button
+                type="submit"
+                disabled={Boolean(status)}
+                className="flex items-center gap-2 rounded-xl bg-indigo-500 px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:opacity-50"
+              >
+                <Send className="h-4 w-4" /> Ask
+              </button>
+            </form>
 
-        {status && (
-          <div className="flex items-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
-            <Sparkles className="h-4 w-4 animate-pulse" />
-            {status}
-          </div>
-        )}
-
-        {queryError && (
-          <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-            {queryError}
-          </div>
-        )}
-
-        {result && (
-          <div className="space-y-4">
-            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-              <p className="text-xs font-semibold uppercase tracking-wider text-blue-600">
-                AI Business Insight
-              </p>
-              <p className="mt-1.5 text-sm leading-relaxed text-slate-700">{result.summary}</p>
+            <div className="flex flex-wrap gap-2">
+              {SAMPLE_PROMPTS.map((p) => (
+                <button
+                  key={p}
+                  type="button"
+                  onClick={() => void handleAsk(p)}
+                  className="rounded-full border border-zinc-800 bg-[#111114] px-3 py-1.5 text-xs font-medium text-zinc-400 transition-colors hover:border-zinc-700 hover:bg-zinc-900 hover:text-zinc-100"
+                >
+                  {p}
+                </button>
+              ))}
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-              <ChartRenderer rows={result.rows} chart={result.chart} />
-            </div>
+            {status && (
+              <div className="flex items-center gap-2 rounded-xl border border-amber-500/20 bg-amber-500/10 px-4 py-3 text-sm text-amber-400">
+                <Sparkles className="h-4 w-4 animate-pulse" />
+                {status}
+              </div>
+            )}
 
-            <SqlDrawer
-              sql={result.sql}
-              rows={result.rows}
-              retriesUsed={result.retries_used}
-            />
+            {queryError && (
+              <div className="rounded-xl border border-rose-500/20 bg-rose-500/10 px-4 py-3 text-sm text-rose-400">
+                {queryError}
+              </div>
+            )}
+
+            {result && (
+              <div className="space-y-4">
+                <div className="rounded-xl border border-zinc-800 bg-[#111114] p-5">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-indigo-400">
+                    AI Business Insight
+                  </p>
+                  <p className="mt-1.5 text-sm leading-relaxed text-zinc-100">{result.summary}</p>
+                </div>
+
+                <div className="rounded-xl border border-zinc-800 bg-[#111114] p-5">
+                  <ChartRenderer rows={result.rows} chart={result.chart} />
+                </div>
+
+                <SqlDrawer
+                  sql={result.sql}
+                  rows={result.rows}
+                  retriesUsed={result.retries_used}
+                />
+              </div>
+            )}
           </div>
-        )}
-          </>
         )}
       </main>
     </div>

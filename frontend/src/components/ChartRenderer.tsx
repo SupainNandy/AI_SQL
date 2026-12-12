@@ -16,7 +16,44 @@ import {
 } from "recharts";
 import type { ChartSpec } from "../types";
 
-const COLORS = ["#2563eb", "#0ea5e9", "#10b981", "#f59e0b", "#8b5cf6", "#ec4899"];
+const COLORS = ["#6366F1", "#10B981", "#F59E0B", "#60A5FA", "#34D399", "#F43F5E"];
+
+const TOOLTIP_STYLE = {
+  backgroundColor: "#111114",
+  borderColor: "#27272A",
+  color: "#F4F4F5",
+  borderRadius: "8px",
+  fontSize: "12px",
+};
+
+function renderCellValue(value: unknown) {
+  const str = String(value ?? "");
+  const lower = str.trim().toLowerCase();
+
+  if (lower === "completed" || lower === "success") {
+    return (
+      <span className="inline-flex items-center rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2 py-0.5 text-xs font-medium text-emerald-400">
+        {str}
+      </span>
+    );
+  }
+  if (lower === "processing" || lower === "warning") {
+    return (
+      <span className="inline-flex items-center rounded-full border border-amber-500/20 bg-amber-500/10 px-2 py-0.5 text-xs font-medium text-amber-400">
+        {str}
+      </span>
+    );
+  }
+  if (lower === "cancelled" || lower === "error") {
+    return (
+      <span className="inline-flex items-center rounded-full border border-rose-500/20 bg-rose-500/10 px-2 py-0.5 text-xs font-medium text-rose-400">
+        {str}
+      </span>
+    );
+  }
+
+  return str;
+}
 
 interface ChartRendererProps {
   rows: Record<string, unknown>[];
@@ -33,7 +70,7 @@ export function ChartRenderer({ rows, chart }: ChartRendererProps) {
 
   if (rows.length === 0) {
     return (
-      <div className="rounded-xl border border-slate-200 bg-slate-50 p-8 text-center text-sm text-slate-500">
+      <div className="rounded-xl border border-zinc-800 bg-[#111114] p-8 text-center text-sm text-zinc-400">
         No rows returned for this query.
       </div>
     );
@@ -46,10 +83,10 @@ export function ChartRenderer({ rows, chart }: ChartRendererProps) {
     const pageRows = rows.slice(startIdx, startIdx + pageSize);
 
     return (
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+      <div className="overflow-hidden rounded-xl border border-zinc-800 bg-[#111114]">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wider text-slate-500">
+            <thead className="border-b border-zinc-800 bg-zinc-900 text-xs uppercase tracking-wider text-zinc-400">
               <tr>
                 {columns.map((col) => (
                   <th key={col} className="whitespace-nowrap px-4 py-3 font-semibold">
@@ -58,12 +95,12 @@ export function ChartRenderer({ rows, chart }: ChartRendererProps) {
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-zinc-800/80">
               {pageRows.map((row, idx) => (
-                <tr key={idx} className="hover:bg-slate-50/80">
+                <tr key={idx} className="transition-colors hover:bg-zinc-900">
                   {columns.map((col) => (
-                    <td key={col} className="whitespace-nowrap px-4 py-2.5 text-slate-700">
-                      {String(row[col] ?? "")}
+                    <td key={col} className="whitespace-nowrap px-4 py-2.5 text-zinc-100">
+                      {renderCellValue(row[col])}
                     </td>
                   ))}
                 </tr>
@@ -72,7 +109,7 @@ export function ChartRenderer({ rows, chart }: ChartRendererProps) {
           </table>
         </div>
         {totalPages > 1 && (
-          <div className="flex items-center justify-between border-t border-slate-200 bg-slate-50 px-4 py-2.5 text-xs text-slate-600">
+          <div className="flex items-center justify-between border-t border-zinc-800 bg-zinc-900 px-4 py-2.5 text-xs text-zinc-400">
             <span>
               Showing {startIdx + 1}–{Math.min(startIdx + pageSize, rows.length)} of {rows.length}
             </span>
@@ -81,18 +118,18 @@ export function ChartRenderer({ rows, chart }: ChartRendererProps) {
                 type="button"
                 disabled={page === 1}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
-                className="rounded-md border border-slate-300 bg-white px-2.5 py-1 font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-40"
+                className="rounded-md border border-zinc-800 bg-[#111114] px-2.5 py-1 font-medium text-zinc-100 transition-colors hover:bg-zinc-800 disabled:opacity-40"
               >
                 Previous
               </button>
-              <span className="font-medium">
+              <span className="font-medium text-zinc-100">
                 Page {page} / {totalPages}
               </span>
               <button
                 type="button"
                 disabled={page === totalPages}
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                className="rounded-md border border-slate-300 bg-white px-2.5 py-1 font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-40"
+                className="rounded-md border border-zinc-800 bg-[#111114] px-2.5 py-1 font-medium text-zinc-100 transition-colors hover:bg-zinc-800 disabled:opacity-40"
               >
                 Next
               </button>
@@ -108,25 +145,17 @@ export function ChartRenderer({ rows, chart }: ChartRendererProps) {
       <div className="h-80 w-full">
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={rows}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-            <XAxis dataKey={chart.x_key} stroke="#64748b" fontSize={12} />
-            <YAxis stroke="#64748b" fontSize={12} />
-            <Tooltip
-              contentStyle={{
-                backgroundColor: "#ffffff",
-                borderColor: "#e2e8f0",
-                color: "#0f172a",
-                borderRadius: "8px",
-                boxShadow: "0 4px 6px -1px rgb(0 0 0 / 0.1)",
-              }}
-            />
+            <CartesianGrid strokeDasharray="3 3" stroke="#27272A" />
+            <XAxis dataKey={chart.x_key} stroke="#A1A1AA" fontSize={12} />
+            <YAxis stroke="#A1A1AA" fontSize={12} />
+            <Tooltip contentStyle={TOOLTIP_STYLE} />
             <Legend />
             <Line
               type="monotone"
               dataKey={chart.y_key}
-              stroke="#2563eb"
+              stroke="#6366F1"
               strokeWidth={2.5}
-              dot={{ r: 4 }}
+              dot={{ r: 4, fill: "#6366F1" }}
             />
           </LineChart>
         </ResponsiveContainer>
@@ -152,15 +181,7 @@ export function ChartRenderer({ rows, chart }: ChartRendererProps) {
                 <Cell key={idx} fill={COLORS[idx % COLORS.length]} />
               ))}
             </Pie>
-            <Tooltip
-              contentStyle={{
-                backgroundColor: "#ffffff",
-                borderColor: "#e2e8f0",
-                color: "#0f172a",
-                borderRadius: "8px",
-                boxShadow: "0 4px 6px -1px rgb(0 0 0 / 0.1)",
-              }}
-            />
+            <Tooltip contentStyle={TOOLTIP_STYLE} />
             <Legend />
           </PieChart>
         </ResponsiveContainer>
@@ -172,20 +193,12 @@ export function ChartRenderer({ rows, chart }: ChartRendererProps) {
     <div className="h-80 w-full">
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={rows}>
-          <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-          <XAxis dataKey={chart.x_key} stroke="#64748b" fontSize={12} />
-          <YAxis stroke="#64748b" fontSize={12} />
-          <Tooltip
-            contentStyle={{
-              backgroundColor: "#ffffff",
-              borderColor: "#e2e8f0",
-              color: "#0f172a",
-              borderRadius: "8px",
-              boxShadow: "0 4px 6px -1px rgb(0 0 0 / 0.1)",
-            }}
-          />
+          <CartesianGrid strokeDasharray="3 3" stroke="#27272A" />
+          <XAxis dataKey={chart.x_key} stroke="#A1A1AA" fontSize={12} />
+          <YAxis stroke="#A1A1AA" fontSize={12} />
+          <Tooltip contentStyle={TOOLTIP_STYLE} cursor={{ fill: "#18181B" }} />
           <Legend />
-          <Bar dataKey={chart.y_key} fill="#2563eb" radius={[6, 6, 0, 0]} />
+          <Bar dataKey={chart.y_key} fill="#6366F1" radius={[6, 6, 0, 0]} />
         </BarChart>
       </ResponsiveContainer>
     </div>
