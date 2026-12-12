@@ -44,3 +44,55 @@ export async function runBiQuery(
   }
   return data;
 }
+
+export async function fetchAdminTables(token: string): Promise<string[]> {
+  const res = await fetch(`${GATEWAY_URL}/api/admin/tables`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const data = (await res.json()) as {
+    tables?: { table_name: string }[];
+    error?: string;
+  };
+  if (!res.ok) {
+    throw new Error(data.error ?? "Failed to load tables");
+  }
+  return (data.tables ?? []).map((t) => t.table_name);
+}
+
+export async function runAdminSql(
+  sql: string,
+  token: string
+): Promise<{ command: string; rowCount: number | null; rows: Record<string, unknown>[] }> {
+  const res = await fetch(`${GATEWAY_URL}/api/admin/sql`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ sql }),
+  });
+  const data = (await res.json()) as {
+    command: string;
+    rowCount: number | null;
+    rows: Record<string, unknown>[];
+    error?: string;
+  };
+  if (!res.ok) {
+    throw new Error(data.error ?? "SQL execution failed");
+  }
+  return data;
+}
+
+export async function dropAdminTable(
+  tableName: string,
+  token: string
+): Promise<void> {
+  const res = await fetch(`${GATEWAY_URL}/api/admin/tables/${tableName}`, {
+    method: "DELETE",
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const data = (await res.json()) as { error?: string };
+  if (!res.ok) {
+    throw new Error(data.error ?? "Failed to drop table");
+  }
+}
